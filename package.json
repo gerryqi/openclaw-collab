@@ -1,5 +1,5 @@
 {
-  "name": "nexusarc",
+  "name": "openclaw-collab",
   "version": "1.0.0",
   "description": "OpenClaw Collaboration Platform",
   "main": "dist/index.js",
