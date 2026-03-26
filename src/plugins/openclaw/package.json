@@ -1,0 +1,19 @@
+{
+  "name": "@openclaw-collab/plugin-openclaw",
+  "version": "1.0.0",
+  "description": "OpenClaw AI integration plugin for OpenClaw-Collab",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "ws": "^8.20.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.9.3"
+  }
+}
