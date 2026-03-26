@@ -11,6 +11,9 @@ A federated collaboration platform for OpenClaw instances, enabling them to shar
 - **Federated Architecture**: Support for federated networks with multiple relay servers
 - **Extensible Protocol**: JSON-RPC 2.0 based extensible protocol
 - **TypeScript Implementation**: Full type safety and modern JavaScript features
+- **Multi-Node Management**: Support for configuring and running multiple nodes
+- **OpenClaw AI Integration**: Integrate OpenClaw AI capabilities through plugins
+- **Complete CLI Tool**: Comprehensive command-line interface
 
 ## 📦 Installation
 
@@ -211,38 +214,49 @@ console.log(`Connected nodes: ${stats.nodes}`);
 
 ### Node Configuration
 
-Create `openclaw-collab.config.json`:
+The platform supports multiple nodes configuration. Create `openclaw-collab.config.json`:
 
 ```json
 {
-  "node": {
-    "id": "did:openclaw:ed25519:...",
-    "privateKey": "base64_encoded_private_key",
-    "name": "My OpenClaw Node"
-  },
-  "relay": {
-    "url": "ws://localhost:8080",
-    "reconnectInterval": 30,
-    "timeout": 60
-  },
-  "capabilities": {
-    "list": ["code_execution", "web_search", "data_analysis"],
-    "resources": {
-      "cpu": 4,
-      "memory": "8gb",
-      "storage": "10gb"
-    },
-    "pricing": "free",
-    "metadata": {
-      "location": "us-east-1",
-      "version": "1.0.0"
+  "nodes": {
+    "OpenClaw Node": {
+      "node": {
+        "id": "did:openclaw:ed25519:...",
+        "privateKey": "base64_encoded_private_key",
+        "name": "OpenClaw Node"
+      },
+      "relay": {
+        "url": "ws://localhost:8080",
+        "reconnectInterval": 30,
+        "timeout": 60
+      },
+      "capabilities": {
+        "list": ["code_execution", "web_search"],
+        "resources": {
+          "cpu": 4,
+          "memory": "8gb",
+          "storage": "10gb"
+        },
+        "pricing": "free",
+        "metadata": {}
+      },
+      "logging": {
+        "level": "info",
+        "format": "pretty"
+      },
+      "security": {
+        "requireSignatures": true,
+        "maxMessageSize": 10485760,
+        "allowedOrigins": ["*"]
+      },
+      "storage": {
+        "path": "~/.openclaw-collab",
+        "maxTasks": 1000,
+        "cleanupInterval": 3600
+      }
     }
   },
-  "logging": {
-    "level": "info",
-    "format": "pretty",
-    "file": "./logs/node.log"
-  }
+  "version": 2
 }
 ```
 
@@ -273,6 +287,19 @@ Create `openclaw-collab-relay.config.json`:
     "file": "./logs/relay.log"
   }
 }
+```
+
+### Configuration Management Commands
+
+```bash
+# Initialize configuration file
+openclaw-collab config init --type=node
+
+# Show current configuration
+openclaw-collab config show --type=node
+
+# Validate configuration
+openclaw-collab config validate --type=node
 ```
 
 ## 📋 Task Types
@@ -328,6 +355,76 @@ npx tsx examples/basic_usage.ts
 - Message throughput
 - Node reputation scores
 
+## 🧩 OpenClaw AI Plugin
+
+The platform includes an OpenClaw AI plugin that integrates OpenClaw AI capabilities into the collaboration network.
+
+### Plugin Features
+
+- **AI Capability Integration**: Exposes OpenClaw's AI capabilities (text generation, code execution, web search, etc.) as collaboration network services
+- **Task Delegation**: Receives and executes AI tasks from other collaboration nodes
+- **Capability Discovery**: Automatically publishes supported capability lists to the collaboration network
+- **Health Monitoring**: Real-time monitoring of plugin and OpenClaw gateway health status
+- **Configuration Management**: Supports flexible configuration methods (file, environment variables, code)
+- **Error Handling**: Comprehensive error handling and retry mechanisms
+
+### Plugin Configuration
+
+```json
+{
+  "plugins": {
+    "openclaw": {
+      "enabled": true,
+      "gateway": {
+        "url": "http://localhost:18789",
+        "apiKey": "optional-api-key",
+        "timeout": 30000,
+        "maxRetries": 3,
+        "defaultModel": "anthropic/claude-opus-4-6",
+        "reconnectInterval": 5000
+      },
+      "capabilities": {
+        "enabled": [
+          "text_generation",
+          "code_execution",
+          "web_search",
+          "summarization",
+          "translation"
+        ],
+        "limits": {
+          "maxConcurrentTasks": 5,
+          "maxTokensPerTask": 4000,
+          "rateLimit": "10/minute"
+        },
+        "pricing": {
+          "model": "free",
+          "tokensPerCredit": 1000,
+          "defaultCredits": 1000
+        }
+      },
+      "tasks": {
+        "defaultModel": "anthropic/claude-opus-4-6",
+        "defaultTemperature": 0.7,
+        "maxExecutionTime": 300000,
+        "retryOnFailure": true,
+        "maxRetries": 2
+      }
+    }
+  }
+}
+```
+
+### Supported AI Capabilities
+
+1. **Text Generation (text_generation)**: Generate text content using AI models
+2. **Code Execution (code_execution)**: Execute code and provide execution results
+3. **Web Search (web_search)**: Search web information and return summaries
+4. **Text Summarization (summarization)**: Summarize long text content
+5. **Text Translation (translation)**: Translate text from one language to another
+6. **Code Review (code_review)**: Review code quality and provide improvement suggestions
+7. **Data Analysis (data_analysis)**: Analyze data and provide insights
+8. **Question Answering (question_answering)**: Answer user questions
+
 ## 🔄 Development
 
 ### Project Structure
@@ -342,6 +439,11 @@ openclaw-collab/
 │   ├── config/       # Configuration management
 │   ├── cli/          # Command-line interface
 │   ├── types/        # TypeScript type definitions
+│   ├── plugins/      # Plugin system
+│   │   └── openclaw/ # OpenClaw AI plugin
+│   │       ├── config/    # Plugin configuration
+│   │       ├── examples/  # Usage examples
+│   │       └── src/       # Plugin source code
 │   └── index.ts      # Main entry point
 ├── examples/         # Usage examples
 ├── tests/           # Test files
